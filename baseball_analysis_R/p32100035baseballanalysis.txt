@@ -1,0 +1,422 @@
+#ERGASIA ANALYSHS DEDOMENON
+
+install.packages("foreign")
+library(foreign)
+data<-read.spss("05_baseball.sav",to.data.frame=TRUE)
+str(data)
+
+#ftiaksimo tou pinaka dedomenon--------------------------------------------------------------------------------------------------------------------------------------------
+
+data$LEAGUE87=as.factor(data$LEAGUE87)#kano katigoriki
+data$inningspg <- with(data, ifelse(GAMES == 0, NA, INNINGS / GAMES))
+data$savespg <- with(data, ifelse(GAMES == 0, NA, SAVES / GAMES))
+data$wpg <- with(data, ifelse(GAMES == 0, NA, WINS / GAMES))
+data$wpct <- with(data, WINS / (WINS + LOSSES))
+data$wpct86 <- with(data, WINS86 / (WINS86 + LOSSES86))
+data$wpg86 <- with(data, ifelse(GAMES86 == 0, NA, WINS86 / GAMES86))
+data$closer_role <- ifelse(data$savespg > 0, 2, 1)
+data$closer_role=as.factor(data$closer_role)
+
+data$WINS <- NULL
+data$WINS86<-NULL
+data$LOSSES<-NULL
+data$LOSSES86<-NULL
+data$GAMES<-NULL
+data$GAMES86<-NULL
+data$INNINGS<-NULL
+data$SAVES<-NULL
+
+
+install.packages("psych")
+library(psych)
+
+#perigrafika metra metavliton------------------------------------------------------------------------------------------------------------------------------------------------------
+
+colSums(is.na(data))#looking the sum of values per variable that are null
+describe(data)
+
+par(mfrow = c(1, 2))
+#ftiaxno ta ravdogrammata ton katigorikon---------------------------------------------------------------
+barplot(table(data$LEAGUE87),
+        names.arg = c("American", "National"),
+        col = c("skyblue", "orange"),
+        ylab = "Number of players",
+        xlab = "League",
+        main = "Number of Players per League (1987)")
+
+barplot(table(data$closer_role),
+        names.arg = c("Non-closer", "Closer"),
+        ylab = "Number of players",
+        xlab = "Pitcher Role",
+        main = "Number of players per role",
+        col = c("skyblue","orange"))
+
+par(mfrow = c(1, 1))
+
+install.packages("nortest")
+library(nortest)
+
+#elegxo tin kanonikotita ton posotikon------------------------------------------------------------------
+lillie.test(data$wpg86)
+qqnorm(data$SALARY87)
+qqline(data$SALARY87, col = "red")
+hist(data$SALARY87, breaks = 20, col = "skyblue", main = "Histogram of wpg86")
+
+lillie.test(data$wpg)
+qqnorm(data$wpg)
+qqline(data$wpg, col = "red")
+hist(data$wpg, breaks = 20, col = "skyblue", main = "Histogram of wpg")
+
+lillie.test(data$wpct)
+qqnorm(data$wpct)
+qqline(data$wpct, col = "red")
+hist(data$wpct, breaks = 20, col = "skyblue", main = "Histogram of wpct")
+
+lillie.test(data$wpct86)
+qqnorm(data$wpct86)
+qqline(data$wpct86, col = "red")
+hist(data$wpct86, breaks = 20, col = "skyblue", main = "Histogram of wpct86")
+
+lillie.test(data$inningspg)
+qqnorm(data$inningspg)
+qqline(data$inningspg, col = "red")
+hist(data$inningspg, breaks = 20, col = "skyblue", main = "Histogram of inningspg")
+
+lillie.test(data$savespg)
+qqnorm(data$savespg)
+qqline(data$savespg, col = "red")
+hist(data$savespg, breaks = 20, col = "skyblue", main = "Histogram of savespg")
+
+lillie.test(data$LEAGUES)
+qqnorm(data$LEAGUES)
+qqline(data$LEAGUES, col = "red")
+hist(data$LEAGUES, breaks = 20, col = "skyblue", main = "Histogram of leagues")
+
+lillie.test(data$SALARY87)
+qqnorm(data$SALARY87)
+qqline(data$SALARY87, col = "red")
+hist(data$SALARY87, breaks = 20, col = "skyblue", main = "Histogram of salary87")
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+#vlepo tis sxesis metaksi posotikon------------------------------------
+
+cor(data$savespg, data$SALARY87, use = "complete.obs")
+cor(data$savespg, data$SALARY87, use = "complete.obs",method="kendall")
+plot(data$savespg, data$SALARY87)# den diafainetai kamia sisxetisi
+
+cor(data$inningspg, data$SALARY87, use = "complete.obs")
+cor(data$inningspg, data$SALARY87, use = "complete.obs",method="kendall")
+plot(data$inningspg, data$SALARY87)# den diafainetai sisxetisi
+
+cor(data$inningspg, data$wpct, use = "complete.obs")
+cor(data$inningspg, data$wpct, use = "complete.obs",method="kendall")
+plot(data$inningspg, data$wpct) #den iparxi sisxetisi
+
+cor(data$wpct86, data$SALARY87, use = "complete.obs")
+cor(data$wpct86, data$SALARY87, use = "complete.obs",method="kendall")
+plot(data$wpct86, data$SALARY87) #kamia sisxetisi
+
+cor(data$wpct, data$SALARY87, use = "complete.obs")
+cor(data$wpct, data$SALARY87, use = "complete.obs",method="kendall")
+plot(data$wpct, data$SALARY87) #mikri thet sisxetisi
+
+cor(data$wpg86, data$SALARY87, use = "complete.obs")
+cor(data$wpg86, data$SALARY87, use = "complete.obs",method="kendall")
+plot(data$wpg86, data$SALARY87)#mikri thet sis
+
+cor(data$wpg, data$SALARY87, use = "complete.obs")
+cor(data$wpg, data$SALARY87, use = "complete.obs",method="kendall")
+plot(data$wpg, data$SALARY87)#mikri thet sis
+
+cor(data$LEAGUES, data$SALARY87, use = "complete.obs")
+cor(data$LEAGUES, data$SALARY87, use = "complete.obs",method="kendall")
+plot(data$LEAGUES, data$SALARY87)#thetiki sisxetisi
+
+cor(data$LEAGUES, data$wpct86, use = "complete.obs")
+cor(data$LEAGUES, data$wpct86, use = "complete.obs",method="kendall")
+plot(data$LEAGUES, data$wpct86) #kamia sisxetisi
+
+cor(data$LEAGUES, data$wpg86, use = "complete.obs")
+cor(data$LEAGUES, data$wpg86, use = "complete.obs",method="kendall")
+plot(data$LEAGUES, data$wpg86) #kamia
+
+
+cor(data$inningspg, data$wpg, use = "complete.obs")
+cor(data$inningspg, data$wpg, use = "complete.obs",method="kendall")
+plot(data$inningspg, data$wpg) # para poli thetiki sisxetisi
+#-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+install.packages("nortest")  
+library(nortest)  
+#SXESI MISTHOU ME ROLO PAIXTI
+
+by(data$SALARY87,data$closer_role,lillie.test)
+
+par(mfrow = c(1, 2))
+ 
+qqnorm(data$SALARY87[data$closer_role == 1], main = "QQ Plot - non closer")
+qqline(data$SALARY87[data$closer_role == 1], col = "red")
+
+
+qqnorm(data$SALARY87[data$closer_role == 2], main = "QQ Plot - closer")
+qqline(data$SALARY87[data$closer_role == 2], col = "red")
+par(mfrow = c(1, 1))
+
+
+by(data$SALARY87, data$closer_role, length)
+
+boxplot(SALARY87 ~ closer_role, data = data)
+by(data$SALARY87, data$closer_role, mean, na.rm = TRUE)
+by(data$SALARY87, data$closer_role, median, na.rm = TRUE)
+#mesos akatallilo metro
+
+wilcox.test(SALARY87 ~ closer_role, data = data)
+
+#SXESI MISTHOU KATIGORIAS 3O IPOEROTIMA-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+           
+by(data$SALARY87,data$LEAGUE87,lillie.test)
+
+par(mfrow = c(1, 2))
+# league1
+qqnorm(data$SALARY87[data$LEAGUE87 == 1], main = "QQ Plot - League 1")
+qqline(data$SALARY87[data$LEAGUE87 == 1], col = "red")
+
+# league2
+qqnorm(data$SALARY87[data$LEAGUE87 == 2], main = "QQ Plot - League 2")
+qqline(data$SALARY87[data$LEAGUE87 == 2], col = "red")
+par(mfrow = c(1, 1))
+
+#aporriptoume kanonikotita kataloipon
+by(data$SALARY87, data$LEAGUE87, length)
+#exo megalo deigma kai gia ta dio ;nai  
+#einai o mesos katallilos;
+boxplot(SALARY87 ~ LEAGUE87, data = data)
+#asimmetria kai sta dio group,outliers
+
+by(data$SALARY87, data$LEAGUE87, mean, na.rm = TRUE)
+by(data$SALARY87, data$LEAGUE87, median, na.rm = TRUE)
+#mesos k diamesos apexoun arketa ara oxi o mesos den einai katallilos ua provoume se mi parametriko elegxo
+
+wilcox.test(SALARY87 ~ LEAGUE87, data = data)
+# den aporripto isotita diameson oute gia a=5%,den exoume simantiki endeixi diaforas ston mi9stho ana katigoria
+
+
+#------------------------------------------------------------------------------------------------------------------
+#apodeiksi
+par(mfrow = c(1, 2))
+
+boxplot(SALARY87 ~ closer_role,
+        data = data,
+        names = c("Non-closer", "Closer"),
+        col = c("skyblue", "orange"),
+        ylab = "Salary (1987)",
+        xlab = "Pitcher Role",
+        main = "Salary per Role (1987)")
+
+
+boxplot(SALARY87 ~ LEAGUE87,
+        data = data,
+        names = c("American", "National"),
+        col = c("skyblue", "orange"),
+        ylab = "Salary (1987)",
+        xlab = "League",
+        main = "Salary per League (1987)")
+par(mfrow = c(1, 1))
+
+#--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+install.packages("sjPlot")
+library(sjPlot)
+
+
+#provleptika montela
+
+# Closers--------------------------------------------------------------------------------------------------------------------------------------------------------------
+model_closer <- lm(SALARY87 ~ inningspg + wpct86 + wpg86 + savespg + wpg + wpct + savespg:wpg + savespg:wpct,data = na.omit(subset(data, closer_role == 2)))
+summary(model_closer)
+step(model_closer, direction = "backward")
+model_closers_final <- lm(SALARY87 ~ inningspg + savespg + wpct + savespg:wpct, data = na.omit(subset(data, closer_role == 2)))
+summary(model_closers_final)
+
+
+# Non-closers-----------------------------------------------------------------------------------------------------------------------------------------------------------
+model_noncloser <- lm(SALARY87 ~ inningspg + wpct86 + wpg86 + wpg + wpct, data = na.omit(subset(data, closer_role == 1)))
+summary(model_noncloser)
+step(model_noncloser, direction = "back")
+
+model_noncloser_final <- lm(SALARY87 ~ inningspg,data=na.omit(subset(data, closer_role == 1)))
+summary(model_noncloser_final)
+
+#elegxoi ipotheseon-----------------------------------------------------------------------------------------------------------------------------------------
+
+
+#closers-----------------------------------------------------
+
+#kanonikotita
+
+res<-rstandard(model_closers_final)
+fit<-fitted(model_closers_final)
+lillie.test(res)
+qqnorm(res)
+qqline(res)
+#apodexomaste
+
+#omosedaastikotita
+
+qfit<-cut(fit,breaks=quantile(fit,include.lowest=T))
+library(car)
+leveneTest(res~qfit)
+plot(model_closers_final,which=1)
+
+#apodexomaste
+
+#aneksartisia
+dwt(model_closers_final)
+plot(res,type="l")
+
+
+#apodexomaste
+
+#grammikotita
+plot(model_closers_final,which=1)
+
+#apodexomaste,den iparxei kampiloti morfi u
+
+
+model_closers_final <- lm(SALARY87 ~ I(inningspg - mean(inningspg)) + I(savespg - mean(savespg)) + I(wpct - mean(wpct)) + I((savespg - mean(savespg)) * (wpct - mean(wpct))), data = na.omit(subset(data, closer_role == 2)))
+
+tab_model(model_closers_final,show.se = TRUE,show.p = TRUE,show.r2 = TRUE,show.aic = TRUE,digits = 2,dv.labels = "SALARY87")
+
+#-------------------------------------dokimazo log
+model_closers_finallog <- lm(log(SALARY87) ~ inningspg + savespg + wpct + savespg:wpct, data = na.omit(subset(data, closer_role == 2)))
+summary(model_closers_finallog)
+#kamia veltiosi,den exei noima ara
+
+#akraies times------------------------------------------------------------------------------------------------------------------------------
+closersdata = na.omit(subset(data, closer_role == 2))
+plot(model_closers_final,which=4)
+abline(h = 4/nrow(model.frame(model_closers_final)), col = "red", lty = 2)
+
+
+cooksD <- cooks.distance(model_closers_final)
+threshold <- 4 / nrow(model.frame(model_closers_final))
+influential <- which(cooksD > threshold)
+
+#paixtes outliers:
+closersdata[influential,]
+
+# afairesi
+clean_data <- closersdata[-influential, ]
+model_clean <- lm(SALARY87 ~ inningspg + savespg + wpct + savespg:wpct , data = clean_data)
+summary(model_clean)
+
+tab_model(model_clean,show.se = TRUE,show.p = TRUE,show.r2 = TRUE,show.aic = TRUE,digits = 2,dv.labels = "SALARY87")
+
+#non closers--------------------------------------------------------------------------------------------------------------
+
+#kanonikotita
+res1<-rstandard(model_noncloser_final)
+fit1<-fitted(model_noncloser_final)
+lillie.test(res1)
+qqnorm(res1)
+qqline(res1)
+
+#apodexomaste
+
+#omosedaastikotita
+
+qfit<-cut(fit1,breaks=quantile(fit1,include.lowest=T))
+library(car)
+leveneTest(res1~qfit)
+plot(model_noncloser_final,which=1)
+
+#aneksartisia
+dwt(model_noncloser_final)
+plot(res1,type="l")
+#apodexomaaste
+
+#grammikotita
+plot(model_noncloser_final,which=1)#aporriptoi grammikotita
+
+#--------------------------------------------------------dokimazo log
+
+
+model_noncloser_finallog <- lm(log(SALARY87) ~ inningspg,data=na.omit(subset(data, closer_role == 1)))
+summary(model_noncloser_finallog)#kalitero r^2
+
+
+
+#kanonikotita
+res1<-rstandard(model_noncloser_finallog)
+fit1<-fitted(model_noncloser_finallog)
+lillie.test(res1)
+qqnorm(res1)
+qqline(res1)
+
+#apodexomaste
+
+#omosedaastikotita
+
+qfit<-cut(fit1,breaks=quantile(fit1,include.lowest=T))
+library(car)
+leveneTest(res1~qfit)
+plot(model_noncloser_finallog,which=1)
+
+#aneksartisia
+dwt(model_noncloser_finallog)
+plot(res1,type="l")
+#apodexomaaste
+
+#grammikotita
+plot(model_noncloser_finallog,which=1)#fainetai na iparxei provlima,vasi sximatos pali aporriptoume
+
+#----------------------------------------------------------dokimazo log kai poly
+
+model_noncloser_final2 <- lm(log(SALARY87) ~ poly(inningspg, 2),data=na.omit(subset(data, closer_role == 1)))
+summary(model_noncloser_final2)
+
+res1<-rstandard(model_noncloser_final2)
+fit1<-fitted(model_noncloser_final2)
+lillie.test(res1)
+qqnorm(res1)
+qqline(res1)
+
+#apodexomaste
+
+#omosedaastikotita
+
+qfit<-cut(fit1,breaks=quantile(fit1,include.lowest=T))
+library(car)
+leveneTest(res1~qfit)
+plot(model_noncloser_final2,which=1)
+
+#aneksartisia
+dwt(model_noncloser_final2)
+plot(res1,type="l")
+#apodexomaaste
+
+#grammikotita
+plot(model_noncloser_final2,which=1)#apodexomai
+
+tab_model(model_noncloser_final2,show.se = TRUE,show.p = TRUE,show.r2 = TRUE,show.aic = TRUE,digits = 2,dv.labels = "log(SALARY87)")
+#--------------------------------------------------
+#akraies times
+nonclosers_data=data = na.omit(subset(data, closer_role == 1))
+plot(model_noncloser_final2,which=4)
+abline(h = 4/nrow(model.frame(model_noncloser_final)), col = "red", lty = 2)
+
+
+cooksD <- cooks.distance(model_noncloser_final)
+threshold <- 4 / nrow(model.frame(model_noncloser_final))
+influential <- which(cooksD > threshold)
+
+#paixtes outliers:
+nonclosers_data[influential,]
+
+# afairesi
+clean_data2 <- nonclosers_data[-influential, ]
+model_clean2 <- lm(log(SALARY87) ~ poly(inningspg,2), data = clean_data2)
+summary(model_clean2)
+
+tab_model(model_clean2,show.se = TRUE,show.p = TRUE,show.r2 = TRUE,show.aic = TRUE,digits = 2,dv.labels = "log(SALARY87)")
+
+#amelitees allages stin provleptikotita.
